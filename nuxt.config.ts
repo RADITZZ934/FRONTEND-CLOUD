@@ -9,7 +9,5 @@ export default defineNuxtConfig({
     'element-plus/dist/index.css',
     'element-plus/theme-chalk/dark/css-vars.css'
   ],
-  routeRules: {
-    '/api/s3/**': { proxy: 'https://api.u-u.my.id/api/s3/**' }
-  }
+  routeRules: {}
 })

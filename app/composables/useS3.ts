@@ -46,13 +46,18 @@ export const useS3 = () => {
       requestHandler: {
         handle: async (request: any, options: any) => {
           if (typeof window !== 'undefined') {
-            // Intercept signed request and redirect it to Nuxt S3 Proxy
-            request.hostname = window.location.hostname;
-            request.port = window.location.port ? parseInt(window.location.port) : undefined;
-            request.protocol = window.location.protocol;
-            
-            // Prepend proxy prefix so Nuxt routeRules can handle it
-            request.path = '/api/s3' + request.path;
+            const isDirectLocal = (s3Config.value.endpoint.includes('127.0.0.1') || s3Config.value.endpoint.includes('localhost')) && !s3Config.value.endpoint.includes('/api/s3');
+            if (!isDirectLocal) {
+              // Intercept signed request and redirect it to Nuxt S3 Proxy
+              request.hostname = window.location.hostname;
+              request.port = window.location.port ? parseInt(window.location.port) : undefined;
+              request.protocol = window.location.protocol;
+              
+              // Prepend proxy prefix if not already present
+              if (!request.path.startsWith('/api/s3')) {
+                request.path = '/api/s3' + request.path;
+              }
+            }
           }
           
           const defaultHandler = new FetchHttpHandler();
